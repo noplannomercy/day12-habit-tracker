@@ -9,9 +9,14 @@ export default function Home() {
         <p className="text-muted-foreground mb-8">
           습관 추적 및 관리 앱
         </p>
-        <Link href="/habits">
-          <Button size="lg">시작하기</Button>
-        </Link>
+        <div className="flex gap-3 justify-center">
+          <Link href="/today">
+            <Button size="lg">오늘의 습관</Button>
+          </Link>
+          <Link href="/habits">
+            <Button size="lg" variant="outline">습관 관리</Button>
+          </Link>
+        </div>
       </div>
     </div>
   );
