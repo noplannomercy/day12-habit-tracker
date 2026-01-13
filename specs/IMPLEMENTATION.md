@@ -4,6 +4,16 @@
 **Workflow**: TEST → CODE → VERIFY
 **Total Estimated Time**: 90 minutes
 
+## Progress Tracker
+
+- [x] **Phase 1**: Project Setup & Database (15분) - ✅ COMPLETED
+- [x] **Phase 2**: Habit CRUD (15분) - ✅ COMPLETED
+- [x] **Phase 3**: Daily Check & Streak (25분) - ✅ COMPLETED
+- [x] **Phase 4**: Calendar & Heatmap (20분) - ✅ COMPLETED
+- [ ] **Phase 5**: Statistics & Report (15분) - 🚧 IN PROGRESS
+
+**Total Time Spent**: 75 minutes / 90 minutes
+
 ---
 
 ## Phase 1: Project Setup & Database (15분)

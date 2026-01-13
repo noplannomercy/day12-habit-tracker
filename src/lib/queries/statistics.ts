@@ -95,3 +95,196 @@ export async function getMonthlyHeatmapData(
 
   return days
 }
+
+/**
+ * Get overall statistics
+ */
+export async function getOverallStats() {
+  const totalResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(habits)
+
+  const activeResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(habits)
+    .where(eq(habits.isArchived, false))
+
+  const archivedResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(habits)
+    .where(eq(habits.isArchived, true))
+
+  return {
+    total: Number(totalResult[0]?.count || 0),
+    active: Number(activeResult[0]?.count || 0),
+    archived: Number(archivedResult[0]?.count || 0),
+  }
+}
+
+/**
+ * Get completion rate for a date range
+ * @param startDate - Start date (YYYY-MM-DD)
+ * @param endDate - End date (YYYY-MM-DD)
+ * @returns Completion rate (0-1)
+ */
+export async function getCompletionRate(startDate: string, endDate: string): Promise<number> {
+  // Get active habits count
+  const activeHabitsResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(habits)
+    .where(eq(habits.isArchived, false))
+
+  const totalHabits = Number(activeHabitsResult[0]?.count || 0)
+
+  if (totalHabits === 0) return 0
+
+  // Count days in range
+  const start = new Date(startDate)
+  const end = new Date(endDate)
+  const dayCount = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1
+
+  // Get logs count in range
+  const logsResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(habitLogs)
+    .innerJoin(habits, eq(habitLogs.habitId, habits.id))
+    .where(
+      and(
+        eq(habits.isArchived, false),
+        gte(habitLogs.date, startDate),
+        lte(habitLogs.date, endDate)
+      )
+    )
+
+  const logsCount = Number(logsResult[0]?.count || 0)
+  const expectedLogs = totalHabits * dayCount
+
+  return expectedLogs > 0 ? logsCount / expectedLogs : 0
+}
+
+/**
+ * Get category-wise statistics
+ * @param startDate - Start date
+ * @param endDate - End date
+ */
+export async function getCategoryStats(startDate: string, endDate: string) {
+  const result = await db
+    .select({
+      category: habits.category,
+      habitCount: sql<number>`count(distinct ${habits.id})`,
+      logsCount: sql<number>`count(${habitLogs.id})`,
+    })
+    .from(habits)
+    .leftJoin(
+      habitLogs,
+      and(
+        eq(habitLogs.habitId, habits.id),
+        gte(habitLogs.date, startDate),
+        lte(habitLogs.date, endDate)
+      )
+    )
+    .where(eq(habits.isArchived, false))
+    .groupBy(habits.category)
+
+  // Calculate days in range
+  const start = new Date(startDate)
+  const end = new Date(endDate)
+  const dayCount = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1
+
+  return result.map((row) => {
+    const habitCount = Number(row.habitCount)
+    const logsCount = Number(row.logsCount)
+    const expectedLogs = habitCount * dayCount
+    const completionRate = expectedLogs > 0 ? logsCount / expectedLogs : 0
+
+    return {
+      category: row.category,
+      habitCount,
+      logsCount,
+      completionRate,
+    }
+  })
+}
+
+/**
+ * Get weekly trend (last N weeks)
+ * @param weeks - Number of weeks
+ */
+export async function getWeeklyTrend(weeks: number = 4) {
+  const today = new Date()
+  const trends = []
+
+  for (let i = weeks - 1; i >= 0; i--) {
+    const weekEnd = new Date(today)
+    weekEnd.setDate(today.getDate() - (i * 7))
+
+    const weekStart = new Date(weekEnd)
+    weekStart.setDate(weekEnd.getDate() - 6)
+
+    const startDate = weekStart.toLocaleDateString('en-CA')
+    const endDate = weekEnd.toLocaleDateString('en-CA')
+
+    const completionRate = await getCompletionRate(startDate, endDate)
+
+    trends.push({
+      week: `${weekStart.getMonth() + 1}/${weekStart.getDate()}`,
+      completionRate,
+    })
+  }
+
+  return trends
+}
+
+/**
+ * Get weekly report (best and worst habits)
+ */
+export async function getWeeklyReport() {
+  const today = new Date()
+  const weekStart = new Date(today)
+  weekStart.setDate(today.getDate() - 6)
+
+  const startDate = weekStart.toLocaleDateString('en-CA')
+  const endDate = today.toLocaleDateString('en-CA')
+
+  // Get all active habits with their log counts
+  const result = await db
+    .select({
+      habitId: habits.id,
+      habitName: habits.name,
+      targetFrequency: habits.targetFrequency,
+      logsCount: sql<number>`count(${habitLogs.id})`,
+    })
+    .from(habits)
+    .leftJoin(
+      habitLogs,
+      and(
+        eq(habitLogs.habitId, habits.id),
+        gte(habitLogs.date, startDate),
+        lte(habitLogs.date, endDate)
+      )
+    )
+    .where(eq(habits.isArchived, false))
+    .groupBy(habits.id, habits.name, habits.targetFrequency)
+
+  const habitsWithRates = result.map((row) => {
+    const logsCount = Number(row.logsCount)
+    const targetFrequency = row.targetFrequency
+    const achievementRate = targetFrequency > 0 ? (logsCount / targetFrequency) * 100 : 0
+
+    return {
+      habitId: row.habitId,
+      habitName: row.habitName,
+      logsCount,
+      targetFrequency,
+      achievementRate,
+    }
+  })
+
+  // Sort by achievement rate
+  habitsWithRates.sort((a, b) => b.achievementRate - a.achievementRate)
+
+  const best = habitsWithRates[0] || null
+  const worst = habitsWithRates[habitsWithRates.length - 1] || null
+
+  return { best, worst }
+}
