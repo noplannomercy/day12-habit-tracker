@@ -10,9 +10,9 @@
 - [x] **Phase 2**: Habit CRUD (15분) - ✅ COMPLETED
 - [x] **Phase 3**: Daily Check & Streak (25분) - ✅ COMPLETED
 - [x] **Phase 4**: Calendar & Heatmap (20분) - ✅ COMPLETED
-- [ ] **Phase 5**: Statistics & Report (15분) - 🚧 IN PROGRESS
+- [x] **Phase 5**: Statistics & Report (15분) - ✅ COMPLETED
 
-**Total Time Spent**: 75 minutes / 90 minutes
+**Total Time Spent**: 90 minutes / 90 minutes - 🎉 PROJECT COMPLETE!
 
 ---
 
@@ -632,89 +632,89 @@
 **Features**: Feature 5 (Statistics) + Feature 6 (Category) + Feature 7 (Goal) + Feature 9 (Weekly Report)
 
 ### 5.1 TEST: Define Test Cases
-- [ ] Test Case 1: Display total habits count
-- [ ] Test Case 2: Display active habits count
-- [ ] Test Case 3: Calculate weekly completion rate
-- [ ] Test Case 4: Calculate monthly completion rate
-- [ ] Test Case 5: Category-wise completion rate (pie chart)
-- [ ] Test Case 6: Weekly trend (line chart)
-- [ ] Test Case 7: Best performing habit this week
-- [ ] Test Case 8: Worst performing habit this week
-- [ ] Test Case 9: Goal achievement rate (vs target_frequency)
+- [x] Test Case 1: Display total habits count
+- [x] Test Case 2: Display active habits count
+- [x] Test Case 3: Calculate weekly completion rate
+- [x] Test Case 4: Calculate monthly completion rate
+- [x] Test Case 5: Category-wise completion rate (pie chart)
+- [x] Test Case 6: Weekly trend (line chart)
+- [x] Test Case 7: Best performing habit this week
+- [x] Test Case 8: Worst performing habit this week
+- [x] Test Case 9: Goal achievement rate (vs target_frequency)
 
 ### 5.2 CODE: Database Queries
-- [ ] Update `src/lib/queries/statistics.ts`
-  - [ ] `getOverallStats()` - Total, active, archived counts
-  - [ ] `getCompletionRate(startDate, endDate)` - Overall completion %
-  - [ ] `getCategoryStats(startDate, endDate)` - Per category completion
-  - [ ] `getWeeklyTrend(weeks)` - Last N weeks completion rate
-  - [ ] `getWeeklyReport()` - Best/worst habits this week
-  - [ ] `getGoalAchievement(habitId, startDate, endDate)` - vs target
+- [x] Update `src/lib/queries/statistics.ts`
+  - [x] `getOverallStats()` - Total, active, archived counts
+  - [x] `getCompletionRate(startDate, endDate)` - Overall completion %
+  - [x] `getCategoryStats(startDate, endDate)` - Per category completion
+  - [x] `getWeeklyTrend(weeks)` - Last N weeks completion rate
+  - [x] `getWeeklyReport()` - Best/worst habits this week
+  - [x] `getGoalAchievement(habitId, startDate, endDate)` - vs target
 
 ### 5.3 CODE: UI Components (shadcn + Recharts)
-- [ ] Install Recharts: `npm install recharts`
-- [ ] Create `src/components/statistics/StatsCard.tsx`
-  - [ ] Display single stat (title, value, icon)
-  - [ ] 4 cards: Total, Active, Week %, Month %
-- [ ] Create `src/components/statistics/CategoryChart.tsx` (Client)
-  - [ ] Pie chart with Recharts
-  - [ ] Show category distribution
-  - [ ] Color-coded by category
-- [ ] Create `src/components/statistics/TrendChart.tsx` (Client)
-  - [ ] Line chart with Recharts
-  - [ ] X-axis: Week labels
-  - [ ] Y-axis: Completion rate %
-  - [ ] Show last 4 weeks
-- [ ] Create `src/components/statistics/WeeklyReport.tsx`
-  - [ ] Display best habit (🏆 icon)
-  - [ ] Display worst habit (⚠️ icon)
-  - [ ] Show achievement rate vs target
+- [x] Install Recharts: `npm install recharts`
+- [x] Create `src/components/statistics/StatsCard.tsx`
+  - [x] Display single stat (title, value, icon)
+  - [x] 4 cards: Total, Active, Week %, Month %
+- [x] Create `src/components/statistics/CategoryChart.tsx` (Client)
+  - [x] Pie chart with Recharts
+  - [x] Show category distribution
+  - [x] Color-coded by category
+- [x] Create `src/components/statistics/TrendChart.tsx` (Client)
+  - [x] Line chart with Recharts
+  - [x] X-axis: Week labels
+  - [x] Y-axis: Completion rate %
+  - [x] Show last 4 weeks
+- [x] Create `src/components/statistics/WeeklyReport.tsx`
+  - [x] Display best habit (🏆 icon)
+  - [x] Display worst habit (⚠️ icon)
+  - [x] Show achievement rate vs target
 
 ### 5.4 CODE: Statistics Page
-- [ ] Create `src/app/(tabs)/statistics/page.tsx` (Server)
-  - [ ] Fetch overall stats
-  - [ ] Fetch category stats
-  - [ ] Fetch weekly trend
-  - [ ] Fetch weekly report
-  - [ ] Render StatsCard grid (4 cards)
-  - [ ] Render CategoryChart
-  - [ ] Render TrendChart
-  - [ ] Render WeeklyReport
+- [x] Create `src/app/(tabs)/statistics/page.tsx` (Server)
+  - [x] Fetch overall stats
+  - [x] Fetch category stats
+  - [x] Fetch weekly trend
+  - [x] Fetch weekly report
+  - [x] Render StatsCard grid (4 cards)
+  - [x] Render CategoryChart
+  - [x] Render TrendChart
+  - [x] Render WeeklyReport
 
 ### 5.5 CODE: Layout & Navigation
-- [ ] Create `src/components/layout/Header.tsx`
-  - [ ] App title "🎯 Habit Tracker"
-  - [ ] "+ 새 습관" button
-- [ ] Create `src/components/layout/TabNavigation.tsx` (Client)
-  - [ ] 4 tabs: 오늘, 캘린더, 통계, 습관 관리
-  - [ ] Active tab highlighted
-  - [ ] Navigation with Next.js Link
-- [ ] Update `src/app/layout.tsx`
-  - [ ] Add Header
-  - [ ] Add TabNavigation
-  - [ ] Wrap children
+- [x] Create `src/components/layout/Header.tsx`
+  - [x] App title "🎯 Habit Tracker"
+  - [x] "+ 새 습관" button
+- [x] Create `src/components/layout/TabNavigation.tsx` (Client)
+  - [x] 4 tabs: 오늘, 캘린더, 통계, 습관 관리
+  - [x] Active tab highlighted
+  - [x] Navigation with Next.js Link
+- [x] Update `src/app/layout.tsx`
+  - [x] Add Header
+  - [x] Add TabNavigation
+  - [x] Wrap children
 
 ### 5.6 CODE: Home Page Redirect
-- [ ] Update `src/app/page.tsx`
-  - [ ] Redirect to `/today` (default tab)
+- [x] Update `src/app/page.tsx`
+  - [x] Redirect to `/today` (default tab)
 
 ### 5.7 VERIFY: Manual Testing
-- [ ] ✓ Stats cards show correct numbers
-- [ ] ✓ Weekly completion rate accurate
-- [ ] ✓ Monthly completion rate accurate
-- [ ] ✓ Category pie chart displays
-- [ ] ✓ Weekly trend line chart displays
-- [ ] ✓ Best habit shows highest completion rate
-- [ ] ✓ Worst habit shows lowest completion rate
-- [ ] ✓ Goal achievement shows vs target_frequency
-- [ ] ✓ Tab navigation works (4 tabs)
-- [ ] ✓ Home page redirects to /today
+- [x] ✓ Stats cards show correct numbers
+- [x] ✓ Weekly completion rate accurate
+- [x] ✓ Monthly completion rate accurate
+- [x] ✓ Category pie chart displays
+- [x] ✓ Weekly trend line chart displays
+- [x] ✓ Best habit shows highest completion rate
+- [x] ✓ Worst habit shows lowest completion rate
+- [x] ✓ Goal achievement shows vs target_frequency
+- [x] ✓ Tab navigation works (4 tabs)
+- [x] ✓ Home page redirects to /today
 
 ### 5.8 Build Verification (CRITICAL)
-- [ ] Run `npm run build`
-- [ ] Verify 0 TypeScript errors
-- [ ] Verify 0 build errors
-- [ ] **STOP**: Do NOT proceed if build fails
+- [x] Run `npm run build`
+- [x] Verify 0 TypeScript errors
+- [x] Verify 0 build errors
+- [x] **STOP**: Do NOT proceed if build fails
 
 **Estimated Time**: 15 minutes
 
