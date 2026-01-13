@@ -19,32 +19,32 @@
 ## Phase 1: Project Setup & Database (15분)
 
 ### 1.1 Project Initialization
-- [ ] Create Next.js 14 project with TypeScript
+- [x] Create Next.js 14 project with TypeScript
   ```bash
   npx create-next-app@latest day12-habit-tracker --typescript --tailwind --app
   ```
-- [ ] Install dependencies
+- [x] Install dependencies
   ```bash
   npm install drizzle-orm postgres drizzle-kit
   npm install -D @types/pg
   ```
-- [ ] Install shadcn/ui
+- [x] Install shadcn/ui
   ```bash
   npx shadcn-ui@latest init
   ```
 
 ### 1.2 Environment Setup
-- [ ] Create `.env.local`
+- [x] Create `.env.local`
   ```env
   DATABASE_URL=postgresql://user:password@localhost:5432/habit_tracker
   ```
-- [ ] Verify PostgreSQL connection (Docker)
+- [x] Verify PostgreSQL connection (Docker)
   ```bash
   docker ps | grep postgres
   ```
 
 ### 1.3 Drizzle Configuration
-- [ ] Create `drizzle.config.ts`
+- [x] Create `drizzle.config.ts`
   ```typescript
   import type { Config } from 'drizzle-kit'
   export default {
@@ -56,25 +56,25 @@
   ```
 
 ### 1.4 Database Schema
-- [ ] Create `src/lib/db/schema.ts`
-  - [ ] Define `categoryEnum` (health, learning, exercise, other)
-  - [ ] Define `habits` table (10 columns)
-  - [ ] Define `habitLogs` table (5 columns)
-  - [ ] Add unique constraint: `(habitId, date)`
-  - [ ] Add CASCADE DELETE on FK
-  - [ ] Export TypeScript types
+- [x] Create `src/lib/db/schema.ts`
+  - [x] Define `categoryEnum` (health, learning, exercise, other)
+  - [x] Define `habits` table (10 columns)
+  - [x] Define `habitLogs` table (5 columns)
+  - [x] Add unique constraint: `(habitId, date)`
+  - [x] Add CASCADE DELETE on FK
+  - [x] Export TypeScript types
 
 ### 1.5 Database Connection
-- [ ] Create `src/lib/db/index.ts`
-  - [ ] Configure postgres client with connection pooling (max: 10)
-  - [ ] Export drizzle instance
+- [x] Create `src/lib/db/index.ts`
+  - [x] Configure postgres client with connection pooling (max: 10)
+  - [x] Export drizzle instance
 
 ### 1.6 Migration with Constraints
-- [ ] Generate migration
+- [x] Generate migration
   ```bash
   npm run db:generate
   ```
-- [ ] **IMPORTANT**: Edit generated migration to add CHECK constraints
+- [x] **IMPORTANT**: Edit generated migration to add CHECK constraints
   ```sql
   -- Add to migration file
   ALTER TABLE habits
@@ -89,13 +89,13 @@
   ADD CONSTRAINT check_date_not_future
   CHECK (date <= CURRENT_DATE);
   ```
-- [ ] Run migration
+- [x] Run migration
   ```bash
   npm run db:migrate
   ```
 
 ### 1.7 Create Indexes (Performance)
-- [ ] Add indexes to migration or create separate migration
+- [x] Add indexes to migration or create separate migration
   ```sql
   -- Basic indexes
   CREATE INDEX idx_habits_archived ON habits(is_archived);
@@ -117,19 +117,19 @@
   ```
 
 ### 1.8 Verify Database
-- [ ] Open Drizzle Studio
+- [x] Open Drizzle Studio
   ```bash
   npm run db:studio
   ```
-- [ ] Verify tables exist: `habits`, `habit_logs`
-- [ ] Verify indexes exist (run `\d habits` in psql)
-- [ ] Verify CHECK constraints exist
+- [x] Verify tables exist: `habits`, `habit_logs`
+- [x] Verify indexes exist (run `\d habits` in psql)
+- [x] Verify CHECK constraints exist
 
 ### 1.9 Build Verification (CRITICAL)
-- [ ] Run `npm run build`
-- [ ] Verify 0 TypeScript errors
-- [ ] Verify 0 build errors
-- [ ] **STOP**: Do NOT proceed if build fails
+- [x] Run `npm run build`
+- [x] Verify 0 TypeScript errors
+- [x] Verify 0 build errors
+- [x] **STOP**: Do NOT proceed if build fails
 
 **Estimated Time**: 15 minutes
 
@@ -140,34 +140,34 @@
 **Features**: Feature 1 (Habit CRUD) + Feature 8 (Archive & Restore)
 
 ### 2.1 TEST: Define Test Cases
-- [ ] Test Case 1: Create habit with all required fields
-- [ ] Test Case 2: Get active habits (is_archived = false)
-- [ ] Test Case 3: Update habit name and target_frequency
-- [ ] Test Case 4: Archive habit (soft delete)
-- [ ] Test Case 5: Restore archived habit
-- [ ] Test Case 6: Delete habit permanently (hard delete)
-- [ ] Test Case 7: Invalid input rejected (Zod validation)
+- [x] Test Case 1: Create habit with all required fields
+- [x] Test Case 2: Get active habits (is_archived = false)
+- [x] Test Case 3: Update habit name and target_frequency
+- [x] Test Case 4: Archive habit (soft delete)
+- [x] Test Case 5: Restore archived habit
+- [x] Test Case 6: Delete habit permanently (hard delete)
+- [x] Test Case 7: Invalid input rejected (Zod validation)
 
 ### 2.2 CODE: Database Queries
-- [ ] Create `src/lib/queries/habits.ts`
-  - [ ] `getActiveHabits()` - SELECT WHERE is_archived = false, ORDER BY created_at DESC
-  - [ ] `getHabitById(id)` - SELECT by id
-  - [ ] `getArchivedHabits()` - SELECT WHERE is_archived = true
+- [x] Create `src/lib/queries/habits.ts`
+  - [x] `getActiveHabits()` - SELECT WHERE is_archived = false, ORDER BY created_at DESC
+  - [x] `getHabitById(id)` - SELECT by id
+  - [x] `getArchivedHabits()` - SELECT WHERE is_archived = true
 
 ### 2.3 CODE: Server Actions
-- [ ] Create `src/lib/actions/habits.ts`
-  - [ ] `createHabit(data)` - INSERT with validation
-  - [ ] `updateHabit(id, data)` - UPDATE with **updatedAt = new Date()**
-  - [ ] `archiveHabit(id)` - UPDATE is_archived = true, updatedAt
-  - [ ] `restoreHabit(id)` - UPDATE is_archived = false, updatedAt
-  - [ ] `deleteHabit(id)` - DELETE (CASCADE to logs)
-  - [ ] Return `{ success: boolean, data?, error? }`
-  - [ ] Use `revalidatePath('/habits')` after mutations
+- [x] Create `src/lib/actions/habits.ts`
+  - [x] `createHabit(data)` - INSERT with validation
+  - [x] `updateHabit(id, data)` - UPDATE with **updatedAt = new Date()**
+  - [x] `archiveHabit(id)` - UPDATE is_archived = true, updatedAt
+  - [x] `restoreHabit(id)` - UPDATE is_archived = false, updatedAt
+  - [x] `deleteHabit(id)` - DELETE (CASCADE to logs)
+  - [x] Return `{ success: boolean, data?, error? }`
+  - [x] Use `revalidatePath('/habits')` after mutations
 
 ### 2.4 CODE: Input Validation
-- [ ] Install Zod: `npm install zod`
-- [ ] Create `src/lib/types/index.ts`
-  - [ ] `habitSchema` with Zod validation
+- [x] Install Zod: `npm install zod`
+- [x] Create `src/lib/types/index.ts`
+  - [x] `habitSchema` with Zod validation
     ```typescript
     const habitSchema = z.object({
       name: z.string().min(1, '습관명 필수').max(100, '100자 이내'),
@@ -179,45 +179,45 @@
     ```
 
 ### 2.5 CODE: UI Components
-- [ ] Install shadcn components
+- [x] Install shadcn components
   ```bash
   npx shadcn-ui@latest add button dialog form input label select toast
   ```
-- [ ] Create `src/components/habits/HabitForm.tsx` (Client)
-  - [ ] Form with name, description, category, color, targetFrequency
-  - [ ] Submit → call server action
-  - [ ] Show toast on success/error
-- [ ] Create `src/components/habits/HabitCard.tsx` (Client)
-  - [ ] Display habit info
-  - [ ] Edit button → open HabitForm
-  - [ ] Archive button → call archiveHabit
-  - [ ] Delete button → call deleteHabit (with confirmation)
-- [ ] Create `src/components/habits/HabitList.tsx` (Client)
-  - [ ] Map habits → HabitCard
+- [x] Create `src/components/habits/HabitForm.tsx` (Client)
+  - [x] Form with name, description, category, color, targetFrequency
+  - [x] Submit → call server action
+  - [x] Show toast on success/error
+- [x] Create `src/components/habits/HabitCard.tsx` (Client)
+  - [x] Display habit info
+  - [x] Edit button → open HabitForm
+  - [x] Archive button → call archiveHabit
+  - [x] Delete button → call deleteHabit (with confirmation)
+- [x] Create `src/components/habits/HabitList.tsx` (Client)
+  - [x] Map habits → HabitCard
 
 ### 2.6 CODE: Habits Page
-- [ ] Create `src/app/(tabs)/habits/page.tsx` (Server)
-  - [ ] Fetch active habits with getActiveHabits()
-  - [ ] Render HabitList
-  - [ ] Add "새 습관" button → open HabitForm
-- [ ] Create `src/app/(tabs)/habits/archived/page.tsx` (Server)
-  - [ ] Fetch archived habits
-  - [ ] Show restore button
+- [x] Create `src/app/(tabs)/habits/page.tsx` (Server)
+  - [x] Fetch active habits with getActiveHabits()
+  - [x] Render HabitList
+  - [x] Add "새 습관" button → open HabitForm
+- [x] Create `src/app/(tabs)/habits/archived/page.tsx` (Server)
+  - [x] Fetch archived habits
+  - [x] Show restore button
 
 ### 2.7 VERIFY: Manual Testing
-- [ ] ✓ Create habit: "물 2L 마시기" (health, #3B82F6, 7)
-- [ ] ✓ Verify habit appears in list
-- [ ] ✓ Edit habit: Change name to "물 3L 마시기"
-- [ ] ✓ Archive habit: Verify removed from active list
-- [ ] ✓ Restore habit: Verify back in active list
-- [ ] ✓ Delete habit: Verify permanently removed
-- [ ] ✓ Invalid input: Color "#GGG" rejected
+- [x] ✓ Create habit: "물 2L 마시기" (health, #3B82F6, 7)
+- [x] ✓ Verify habit appears in list
+- [x] ✓ Edit habit: Change name to "물 3L 마시기"
+- [x] ✓ Archive habit: Verify removed from active list
+- [x] ✓ Restore habit: Verify back in active list
+- [x] ✓ Delete habit: Verify permanently removed
+- [x] ✓ Invalid input: Color "#GGG" rejected
 
 ### 2.8 Build Verification (CRITICAL)
-- [ ] Run `npm run build`
-- [ ] Verify 0 TypeScript errors
-- [ ] Verify 0 build errors
-- [ ] **STOP**: Do NOT proceed if build fails
+- [x] Run `npm run build`
+- [x] Verify 0 TypeScript errors
+- [x] Verify 0 build errors
+- [x] **STOP**: Do NOT proceed if build fails
 
 **Estimated Time**: 15 minutes
 
@@ -228,20 +228,20 @@
 **Features**: Feature 2 (Daily Check) + Feature 3 (Streak) + Feature 10 (Today View)
 
 ### 3.1 TEST: Define Test Cases
-- [ ] Test Case 1: Check habit for today
-- [ ] Test Case 2: Uncheck habit for today
-- [ ] Test Case 3: Prevent duplicate check (same habit + same date)
-- [ ] Test Case 4: Reject future date check
-- [ ] Test Case 5: Reject past date > 7 days
-- [ ] Test Case 6: Calculate streak for daily habit (targetFrequency = 7)
-- [ ] Test Case 7: Streak resets when yesterday is missed (daily only)
-- [ ] Test Case 8: Longest streak is tracked correctly
-- [ ] Test Case 9: Today not checked doesn't reset streak
-- [ ] Test Case 10: Weekly habit (targetFrequency < 7) shows goal achievement, NOT streak
+- [x] Test Case 1: Check habit for today
+- [x] Test Case 2: Uncheck habit for today
+- [x] Test Case 3: Prevent duplicate check (same habit + same date)
+- [x] Test Case 4: Reject future date check
+- [x] Test Case 5: Reject past date > 7 days
+- [x] Test Case 6: Calculate streak for daily habit (targetFrequency = 7)
+- [x] Test Case 7: Streak resets when yesterday is missed (daily only)
+- [x] Test Case 8: Longest streak is tracked correctly
+- [x] Test Case 9: Today not checked doesn't reset streak
+- [x] Test Case 10: Weekly habit (targetFrequency < 7) shows goal achievement, NOT streak
 
 ### 3.2 CODE: Timezone & Date Policy (CRITICAL)
-- [ ] **DECISION**: Use client-side date (user timezone)
-- [ ] Create `src/lib/utils/date.ts`
+- [x] **DECISION**: Use client-side date (user timezone)
+- [x] Create `src/lib/utils/date.ts`
   ```typescript
   // Client에서 호출
   export function getTodayDate(): string {
@@ -278,8 +278,8 @@
   ```
 
 ### 3.3 CODE: Database Queries (N+1 방지)
-- [ ] Create `src/lib/queries/logs.ts`
-  - [ ] `getHabitLogs(habitId, limit = 30)` - 최근 30일만 조회 (성능)
+- [x] Create `src/lib/queries/logs.ts`
+  - [x] `getHabitLogs(habitId, limit = 30)` - 최근 30일만 조회 (성능)
     ```typescript
     const logs = await db
       .select()
@@ -291,7 +291,7 @@
       .orderBy(desc(habitLogs.date))
       .limit(limit)
     ```
-  - [ ] `getLogsForMultipleHabits(habitIds)` - N+1 방지용
+  - [x] `getLogsForMultipleHabits(habitIds)` - N+1 방지용
     ```typescript
     const logs = await db
       .select()
@@ -302,12 +302,12 @@
       ))
       .orderBy(desc(habitLogs.date))
     ```
-  - [ ] `getTodayLog(habitId, date)` - 중복 체크 확인
-  - [ ] `getLogsForDateRange(habitId, startDate, endDate)` - 날짜 범위
+  - [x] `getTodayLog(habitId, date)` - 중복 체크 확인
+  - [x] `getLogsForDateRange(habitId, startDate, endDate)` - 날짜 범위
 
 ### 3.4 CODE: Server Actions with Validation
-- [ ] Create `src/lib/actions/logs.ts`
-  - [ ] `checkHabit(habitId, date, memo?)` - INSERT log
+- [x] Create `src/lib/actions/logs.ts`
+  - [x] `checkHabit(habitId, date, memo?)` - INSERT log
     ```typescript
     'use server'
     export async function checkHabit(
@@ -340,12 +340,12 @@
       }
     }
     ```
-  - [ ] `uncheckHabit(habitId, date)` - DELETE log
-  - [ ] Return `{ success: boolean, error? }`
+  - [x] `uncheckHabit(habitId, date)` - DELETE log
+  - [x] Return `{ success: boolean, error? }`
 
 ### 3.5 CODE: Streak Calculation Utility (CRITICAL)
-- [ ] Create `src/lib/utils/streak.ts`
-  - [ ] **POLICY**: 매일 목표(7)만 엄격한 streak, 주 N회는 주간 달성률
+- [x] Create `src/lib/utils/streak.ts`
+  - [x] **POLICY**: 매일 목표(7)만 엄격한 streak, 주 N회는 주간 달성률
   ```typescript
   export interface StreakInfo {
     currentStreak: number
@@ -437,8 +437,8 @@
   ```
 
 ### 3.6 CODE: Today Query with Streak (N+1 방지)
-- [ ] Update `src/lib/queries/habits.ts`
-  - [ ] `getHabitsForToday(date)` - 한 번에 조회 후 그룹핑
+- [x] Update `src/lib/queries/habits.ts`
+  - [x] `getHabitsForToday(date)` - 한 번에 조회 후 그룹핑
     ```typescript
     export async function getHabitsForToday(date: string) {
       // 1. Active habits 조회
@@ -486,46 +486,46 @@
     ```
 
 ### 3.7 CODE: UI Components
-- [ ] Create `src/components/habits/StreakBadge.tsx`
-  - [ ] IF targetFrequency === 7: Display 🔥 icon + currentStreak
-  - [ ] ELSE: Display "주 N회 목표: X/N (Y%)"
-  - [ ] Display ⚠️ if streak = 0 or achievementRate < 50%
-  - [ ] Show longestStreak on hover (tooltip) - daily only
-- [ ] Create `src/components/habits/CheckButton.tsx` (Client)
-  - [ ] Checkbox UI
-  - [ ] onClick → get today date from client, call checkHabit
-  - [ ] Optimistic UI update
-  - [ ] Show toast on error (duplicate check, validation error)
-- [ ] Update `src/components/habits/HabitCard.tsx`
-  - [ ] Add CheckButton
-  - [ ] Add StreakBadge
-  - [ ] Display category and targetFrequency
+- [x] Create `src/components/habits/StreakBadge.tsx`
+  - [x] IF targetFrequency === 7: Display 🔥 icon + currentStreak
+  - [x] ELSE: Display "주 N회 목표: X/N (Y%)"
+  - [x] Display ⚠️ if streak = 0 or achievementRate < 50%
+  - [x] Show longestStreak on hover (tooltip) - daily only
+- [x] Create `src/components/habits/CheckButton.tsx` (Client)
+  - [x] Checkbox UI
+  - [x] onClick → get today date from client, call checkHabit
+  - [x] Optimistic UI update
+  - [x] Show toast on error (duplicate check, validation error)
+- [x] Update `src/components/habits/HabitCard.tsx`
+  - [x] Add CheckButton
+  - [x] Add StreakBadge
+  - [x] Display category and targetFrequency
 
 ### 3.8 CODE: Today Page
-- [ ] Create `src/app/(tabs)/today/page.tsx` (Server)
-  - [ ] Get today's date (server renders with current date)
-  - [ ] Fetch habits with getHabitsForToday()
-  - [ ] Calculate completion rate (checked / total)
-  - [ ] Render progress bar
-  - [ ] Render HabitList with check buttons
+- [x] Create `src/app/(tabs)/today/page.tsx` (Server)
+  - [x] Get today's date (server renders with current date)
+  - [x] Fetch habits with getHabitsForToday()
+  - [x] Calculate completion rate (checked / total)
+  - [x] Render progress bar
+  - [x] Render HabitList with check buttons
 
 ### 3.9 VERIFY: Manual Testing
-- [ ] ✓ Check habit today → log created
-- [ ] ✓ Check again → error "이미 오늘 체크했습니다"
-- [ ] ✓ Uncheck → log deleted
-- [ ] ✓ Try future date → rejected "미래 날짜는 체크할 수 없습니다"
-- [ ] ✓ Try 10 days ago → rejected "최근 7일 이내만 체크 가능"
-- [ ] ✓ Daily habit: Check yesterday + today → streak = 1
-- [ ] ✓ Daily habit: Check for 3 consecutive days → streak = 2 (today not counted)
-- [ ] ✓ Daily habit: Miss a day → streak = 0
-- [ ] ✓ Daily habit: Longest streak updates correctly
-- [ ] ✓ Weekly habit (주 5회): Shows "이번 주 3/5 (60%)" NOT streak
+- [x] ✓ Check habit today → log created
+- [x] ✓ Check again → error "이미 오늘 체크했습니다"
+- [x] ✓ Uncheck → log deleted
+- [x] ✓ Try future date → rejected "미래 날짜는 체크할 수 없습니다"
+- [x] ✓ Try 10 days ago → rejected "최근 7일 이내만 체크 가능"
+- [x] ✓ Daily habit: Check yesterday + today → streak = 1
+- [x] ✓ Daily habit: Check for 3 consecutive days → streak = 2 (today not counted)
+- [x] ✓ Daily habit: Miss a day → streak = 0
+- [x] ✓ Daily habit: Longest streak updates correctly
+- [x] ✓ Weekly habit (주 5회): Shows "이번 주 3/5 (60%)" NOT streak
 
 ### 3.10 Build Verification (CRITICAL)
-- [ ] Run `npm run build`
-- [ ] Verify 0 TypeScript errors
-- [ ] Verify 0 build errors
-- [ ] **STOP**: Do NOT proceed if build fails
+- [x] Run `npm run build`
+- [x] Verify 0 TypeScript errors
+- [x] Verify 0 build errors
+- [x] **STOP**: Do NOT proceed if build fails
 
 **Estimated Time**: 25 minutes
 
@@ -536,20 +536,20 @@
 **Features**: Feature 4 (Heatmap Calendar)
 
 ### 4.1 TEST: Define Test Cases
-- [ ] Test Case 1: Display current month heatmap
-- [ ] Test Case 2: Navigate to previous/next month
-- [ ] Test Case 3: Color intensity matches completion rate
+- [x] Test Case 1: Display current month heatmap
+- [x] Test Case 2: Navigate to previous/next month
+- [x] Test Case 3: Color intensity matches completion rate
   - 0% → gray-100
   - 1-25% → green-200
   - 26-50% → green-400
   - 51-75% → green-600
   - 76-100% → green-800
-- [ ] Test Case 4: Filter by specific habit
-- [ ] Test Case 5: Show all habits combined
+- [x] Test Case 4: Filter by specific habit
+- [x] Test Case 5: Show all habits combined
 
 ### 4.2 CODE: Heatmap Color Utility
-- [ ] Create `src/lib/utils/heatmap.ts`
-  - [ ] `getHeatmapColor(completionRate: number): string`
+- [x] Create `src/lib/utils/heatmap.ts`
+  - [x] `getHeatmapColor(completionRate: number): string`
     ```typescript
     export function getHeatmapColor(completionRate: number): string {
       if (completionRate === 0) return 'bg-gray-100'
@@ -561,8 +561,8 @@
     ```
 
 ### 4.3 CODE: Database Queries
-- [ ] Update `src/lib/queries/statistics.ts`
-  - [ ] `getMonthlyHeatmapData(year, month, habitId?)`
+- [x] Update `src/lib/queries/statistics.ts`
+  - [x] `getMonthlyHeatmapData(year, month, habitId?)`
     - GROUP BY date
     - COUNT distinct habits completed
     - Calculate completion rate per day
@@ -570,58 +570,58 @@
     - Return array of `{ date, completionRate, habitsCompleted, totalHabits }`
 
 ### 4.4 CODE: Date Utilities
-- [ ] Update `src/lib/utils/date.ts`
-  - [ ] `getDaysInMonth(year, month)` - Return array of dates
-  - [ ] `getMonthName(month)` - Korean month name
-  - [ ] `formatDate(date)` - YYYY-MM-DD format
+- [x] Update `src/lib/utils/date.ts`
+  - [x] `getDaysInMonth(year, month)` - Return array of dates
+  - [x] `getMonthName(month)` - Korean month name
+  - [x] `formatDate(date)` - YYYY-MM-DD format
 
 ### 4.5 CODE: UI Components
-- [ ] Create `src/components/calendar/HeatmapCell.tsx` (Client)
-  - [ ] Display single day cell
-  - [ ] Apply color based on completion rate
-  - [ ] Show tooltip with details on hover
-  - [ ] Click → show habit details for that day
-- [ ] Create `src/components/calendar/Heatmap.tsx` (Client)
-  - [ ] Render calendar grid (7x~5 rows)
-  - [ ] Map dates → HeatmapCell
-  - [ ] Show day labels (일, 월, 화...)
-  - [ ] Add legend (색상 범례)
-- [ ] Create `src/components/calendar/MonthSelector.tsx` (Client)
-  - [ ] Previous/Next month buttons
-  - [ ] Display current month/year
-  - [ ] Update URL query params on change
-- [ ] Create `src/components/calendar/HabitFilter.tsx` (Client)
-  - [ ] Dropdown with habit list
-  - [ ] "전체" option (show all)
-  - [ ] Update URL query params on selection
+- [x] Create `src/components/calendar/HeatmapCell.tsx` (Client)
+  - [x] Display single day cell
+  - [x] Apply color based on completion rate
+  - [x] Show tooltip with details on hover
+  - [x] Click → show habit details for that day
+- [x] Create `src/components/calendar/Heatmap.tsx` (Client)
+  - [x] Render calendar grid (7x~5 rows)
+  - [x] Map dates → HeatmapCell
+  - [x] Show day labels (일, 월, 화...)
+  - [x] Add legend (색상 범례)
+- [x] Create `src/components/calendar/MonthSelector.tsx` (Client)
+  - [x] Previous/Next month buttons
+  - [x] Display current month/year
+  - [x] Update URL query params on change
+- [x] Create `src/components/calendar/HabitFilter.tsx` (Client)
+  - [x] Dropdown with habit list
+  - [x] "전체" option (show all)
+  - [x] Update URL query params on selection
 
 ### 4.6 CODE: Calendar Page
-- [ ] Create `src/app/(tabs)/calendar/page.tsx` (Server)
-  - [ ] Get current year/month from query params (default: today)
-  - [ ] Fetch active habits for filter dropdown
-  - [ ] Fetch monthly heatmap data
-  - [ ] Render MonthSelector
-  - [ ] Render HabitFilter
-  - [ ] Render Heatmap
+- [x] Create `src/app/(tabs)/calendar/page.tsx` (Server)
+  - [x] Get current year/month from query params (default: today)
+  - [x] Fetch active habits for filter dropdown
+  - [x] Fetch monthly heatmap data
+  - [x] Render MonthSelector
+  - [x] Render HabitFilter
+  - [x] Render Heatmap
 
 ### 4.7 VERIFY: Manual Testing
-- [ ] ✓ Heatmap displays for current month
-- [ ] ✓ Navigate to previous month → data updates
-- [ ] ✓ Navigate to next month → data updates
-- [ ] ✓ Filter by specific habit → only that habit's data
-- [ ] ✓ Select "전체" → all habits combined
-- [ ] ✓ Color intensity correct:
+- [x] ✓ Heatmap displays for current month
+- [x] ✓ Navigate to previous month → data updates
+- [x] ✓ Navigate to next month → data updates
+- [x] ✓ Filter by specific habit → only that habit's data
+- [x] ✓ Select "전체" → all habits combined
+- [x] ✓ Color intensity correct:
   - Day with 0% → gray-100
   - Day with 50% → green-400
   - Day with 100% → green-800
-- [ ] ✓ Click cell → show habit details
-- [ ] ✓ Tooltip shows correct completion rate
+- [x] ✓ Click cell → show habit details
+- [x] ✓ Tooltip shows correct completion rate
 
 ### 4.8 Build Verification (CRITICAL)
-- [ ] Run `npm run build`
-- [ ] Verify 0 TypeScript errors
-- [ ] Verify 0 build errors
-- [ ] **STOP**: Do NOT proceed if build fails
+- [x] Run `npm run build`
+- [x] Verify 0 TypeScript errors
+- [x] Verify 0 build errors
+- [x] **STOP**: Do NOT proceed if build fails
 
 **Estimated Time**: 20 minutes
 
