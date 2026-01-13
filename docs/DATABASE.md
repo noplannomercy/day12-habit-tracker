@@ -233,9 +233,25 @@ export type NewHabitLog = typeof habitLogs.$inferInsert
 | habits | `idx_habits_archived` | is_archived | B-tree | Active habits 필터링 |
 | habits | `idx_habits_category` | category | B-tree | 카테고리별 필터링 |
 | habits | `idx_habits_created_at` | created_at DESC | B-tree | 최신순 정렬 |
+| habits | `idx_habits_active_created` | created_at DESC (partial) | B-tree | Active habits 최적화 |
 | habit_logs | `idx_habit_logs_habit_id` | habit_id | B-tree | FK JOIN 최적화 |
 | habit_logs | `idx_habit_logs_date` | date DESC | B-tree | 날짜 범위 검색 |
-| habit_logs | `idx_habit_logs_completed_at` | completed_at DESC | B-tree | 최근 체크 조회 |
+| habit_logs | `idx_habit_logs_habit_date` | (habit_id, date DESC) | B-tree | Streak 계산 최적화 |
+| habit_logs | `idx_habit_logs_recent` | (habit_id, date DESC) (partial) | B-tree | 최근 6개월 로그 |
+
+**Advanced Indexes (Performance Critical)**:
+```sql
+-- Partial index: Active habits only (90% of queries)
+CREATE INDEX idx_habits_active_created ON habits(created_at DESC)
+WHERE is_archived = false;
+
+-- Composite index: Streak calculation (habit + date range)
+CREATE INDEX idx_habit_logs_habit_date ON habit_logs(habit_id, date DESC);
+
+-- Partial index: Recent logs only (6 months)
+CREATE INDEX idx_habit_logs_recent ON habit_logs(habit_id, date DESC)
+WHERE date >= CURRENT_DATE - INTERVAL '6 months';
+```
 
 ### 5.2 Query Pattern → Index Mapping
 
@@ -582,9 +598,9 @@ const logSchema = z.object({
 })
 ```
 
-#### Database-Level Constraints
+#### Database-Level Constraints (CRITICAL)
 ```sql
--- Future enhancement: CHECK constraints
+-- MUST implement these constraints
 ALTER TABLE habits
 ADD CONSTRAINT check_target_frequency
 CHECK (target_frequency >= 1 AND target_frequency <= 7);
@@ -592,7 +608,16 @@ CHECK (target_frequency >= 1 AND target_frequency <= 7);
 ALTER TABLE habits
 ADD CONSTRAINT check_color_format
 CHECK (color ~ '^#[0-9A-Fa-f]{6}$');
+
+ALTER TABLE habit_logs
+ADD CONSTRAINT check_date_not_future
+CHECK (date <= CURRENT_DATE);
 ```
+
+**Rationale**:
+- `check_target_frequency`: Prevents invalid weekly goals (must be 1-7)
+- `check_color_format`: Ensures valid HEX color codes
+- `check_date_not_future`: Prevents checking future dates at DB level (defense in depth)
 
 ---
 
@@ -745,9 +770,63 @@ export const db = drizzle(client)
 
 1. **Use EXPLAIN ANALYZE** for slow queries
 2. **Limit result sets** with pagination
-3. **Avoid N+1 queries** with proper JOINs
+3. **Avoid N+1 queries** with proper JOINs (see below)
 4. **Use prepared statements** (Drizzle default)
 5. **Cache frequently accessed data** (future: Redis)
+6. **Limit streak queries** to recent 30 days only
+
+### 10.4 N+1 Query Prevention (CRITICAL)
+
+**Problem**: Loading habits with streak in a loop
+```typescript
+// ❌ BAD: N+1 queries
+const habits = await getActiveHabits() // 1 query
+for (const habit of habits) {
+  const logs = await getHabitLogs(habit.id) // N queries
+  const streak = calculateStreak(logs)
+}
+// Total: 1 + N queries
+```
+
+**Solution**: Batch query + JavaScript grouping
+```typescript
+// ✅ GOOD: 2 queries total
+const habits = await db
+  .select()
+  .from(habitsTable)
+  .where(eq(habitsTable.isArchived, false))
+
+const habitIds = habits.map(h => h.id)
+
+// Fetch all logs in ONE query
+const allLogs = await db
+  .select()
+  .from(habitLogs)
+  .where(and(
+    inArray(habitLogs.habitId, habitIds),
+    gte(habitLogs.date, sql`CURRENT_DATE - INTERVAL '30 days'`)
+  ))
+  .orderBy(desc(habitLogs.date))
+
+// Group in JavaScript (fast)
+const logsByHabit = allLogs.reduce((acc, log) => {
+  if (!acc[log.habitId]) acc[log.habitId] = []
+  acc[log.habitId].push(log)
+  return acc
+}, {} as Record<string, HabitLog[]>)
+
+// Calculate streaks
+const habitsWithStreak = habits.map(habit => ({
+  ...habit,
+  streak: calculateStreak(logsByHabit[habit.id] || [], habit.targetFrequency)
+}))
+// Total: 2 queries (4x-10x faster)
+```
+
+**Performance Impact**:
+- 10 habits: 11 queries → 2 queries (5.5x faster)
+- 50 habits: 51 queries → 2 queries (25x faster)
+- 100 habits: 101 queries → 2 queries (50x faster)
 
 ---
 
@@ -778,7 +857,186 @@ gunzip -c backup_20250113.sql.gz | psql -h localhost -U postgres habit_tracker
 
 ---
 
-## 12. Security Considerations
+## 12. Timezone & Date Handling (CRITICAL)
+
+### 12.1 Timezone Policy
+
+**Decision**: Client-side date (user timezone)
+
+**Rationale**:
+- Accurate for users across different timezones
+- Prevents server timezone mismatch issues
+- User checks at 23:50 local time = today, not tomorrow
+
+**Implementation**:
+```typescript
+// Client: Get today's date in user timezone
+const today = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD
+
+// Send to server
+await checkHabit(habitId, today, memo)
+
+// Server: Use date as-is (no conversion)
+await db.insert(habitLogs).values({ habitId, date: today })
+```
+
+**Edge Cases**:
+```typescript
+// User in Seoul (UTC+9), 23:50
+const today = new Date().toLocaleDateString('en-CA') // "2025-01-13"
+
+// User in New York (UTC-5), 09:50 (same moment)
+const today = new Date().toLocaleDateString('en-CA') // "2025-01-13"
+
+// Both get correct "today" for their timezone
+```
+
+### 12.2 Date Validation Rules
+
+**Future Date**: Rejected (cannot check future)
+```sql
+ALTER TABLE habit_logs
+ADD CONSTRAINT check_date_not_future
+CHECK (date <= CURRENT_DATE);
+```
+
+**Past Date**: Max 7 days (prevent data manipulation)
+```typescript
+export function validateCheckDate(dateStr: string) {
+  const checkDate = new Date(dateStr)
+  const today = new Date()
+
+  if (checkDate > today) {
+    return { valid: false, error: '미래 날짜는 체크할 수 없습니다' }
+  }
+
+  const maxPastDays = 7
+  const pastLimit = new Date(today)
+  pastLimit.setDate(pastLimit.getDate() - maxPastDays)
+
+  if (checkDate < pastLimit) {
+    return { valid: false, error: '최근 7일 이내만 체크 가능합니다' }
+  }
+
+  return { valid: true }
+}
+```
+
+---
+
+## 13. Streak Calculation Policy (CRITICAL)
+
+### 13.1 Policy Decision
+
+**Daily Habits (targetFrequency = 7)**: Strict streak calculation
+**Weekly Habits (targetFrequency < 7)**: Weekly goal achievement, NO streak
+
+**Rationale**:
+- Weekly habits (e.g., "주 5회 운동") don't fit strict daily streak model
+- Missing one day shouldn't reset progress if weekly goal is still achievable
+- Clearer UX: "이번 주 3/5 완료 (60%)" vs confusing streak behavior
+
+### 13.2 Streak Calculation Algorithm (Daily Habits)
+
+```typescript
+// Only for targetFrequency = 7
+function calculateStreak(logs: HabitLog[]): StreakInfo {
+  if (logs.length === 0) {
+    return { currentStreak: 0, longestStreak: 0, lastCompletedDate: null }
+  }
+
+  // Sort logs by date (newest first)
+  const sortedLogs = [...logs].sort((a, b) =>
+    new Date(b.date).getTime() - new Date(a.date).getTime()
+  )
+
+  const yesterday = getYesterdayDate()
+  let currentStreak = 0
+  let longestStreak = 0
+  let tempStreak = 0
+
+  // Start from yesterday (today not counted)
+  const yesterdayTime = new Date(yesterday).getTime()
+  let expectedDate = yesterdayTime
+
+  for (const log of sortedLogs) {
+    const logTime = new Date(log.date).getTime()
+
+    if (logTime === expectedDate) {
+      tempStreak++
+      if (logTime === yesterdayTime) {
+        currentStreak = tempStreak
+      }
+      longestStreak = Math.max(longestStreak, tempStreak)
+      expectedDate -= 24 * 60 * 60 * 1000 // Previous day
+    } else if (logTime < expectedDate) {
+      // Gap detected → streak broken
+      break
+    }
+  }
+
+  return { currentStreak, longestStreak, lastCompletedDate: sortedLogs[0].date }
+}
+```
+
+**Examples**:
+```typescript
+// Scenario 1: Perfect streak
+logs = ['2025-01-13', '2025-01-12', '2025-01-11', '2025-01-10']
+today = '2025-01-14'
+→ currentStreak = 3 (yesterday까지만 카운트)
+
+// Scenario 2: Missed yesterday
+logs = ['2025-01-12', '2025-01-11', '2025-01-10']
+today = '2025-01-14'
+→ currentStreak = 0 (어제 빠짐)
+
+// Scenario 3: Checked today, perfect yesterday
+logs = ['2025-01-14', '2025-01-13', '2025-01-12']
+today = '2025-01-14'
+→ currentStreak = 2 (오늘은 카운트 안 함)
+```
+
+### 13.3 Weekly Goal Calculation (Weekly Habits)
+
+```typescript
+// For targetFrequency < 7
+function calculateWeeklyGoal(logs: HabitLog[], targetFrequency: number): WeeklyGoal {
+  const today = new Date()
+  const weekStart = new Date(today)
+  weekStart.setDate(today.getDate() - today.getDay()) // Sunday
+
+  const thisWeekLogs = logs.filter(log => {
+    const logDate = new Date(log.date)
+    return logDate >= weekStart && logDate <= today
+  })
+
+  const thisWeekCompleted = thisWeekLogs.length
+  const achievementRate = Math.round(
+    (thisWeekCompleted / targetFrequency) * 100
+  )
+
+  return {
+    targetFrequency,
+    thisWeekCompleted,
+    achievementRate
+  }
+}
+```
+
+**Examples**:
+```typescript
+// Weekly habit: 주 5회 운동
+targetFrequency = 5
+logs = ['Mon', 'Tue', 'Thu', 'Sat'] // 이번 주 4회
+→ { targetFrequency: 5, thisWeekCompleted: 4, achievementRate: 80 }
+
+// Display: "이번 주 4/5 (80%)"
+```
+
+---
+
+## 14. Security Considerations
 
 ### 12.1 SQL Injection Prevention
 - ✅ Use Drizzle ORM (parameterized queries)
