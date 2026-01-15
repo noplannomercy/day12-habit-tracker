@@ -28,6 +28,7 @@ export async function createHabit(input: HabitInput): Promise<ActionResult<{ id:
         description: validatedData.description || null,
         category: validatedData.category,
         color: validatedData.color,
+        icon: null, // Explicitly set to null for Vercel compatibility
         targetFrequency: validatedData.targetFrequency,
       })
       .returning({ id: habits.id })
